@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!--
+  Index.html — หน้าเว็บที่ผู้ใช้เห็น
+  มีหัวข้อ "Hello Web App" และปุ่ม "ขอเวลาจากเซิร์ฟเวอร์"
+  เมื่อกดปุ่ม หน้าเว็บจะเรียก getServerTime() ใน Code.js ผ่าน google.script.run
+  แล้วนำวันที่และเวลาที่ได้มาแสดงใต้ปุ่ม
+-->
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+    <style>
+      body { font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; text-align: center; }
+      button { font-size: 1rem; padding: 10px 20px; cursor: pointer; }
+      #result { margin-top: 20px; font-size: 1.2rem; min-height: 1.5em; }
+      .error { color: #c00; }
+    </style>
+  </head>
+  <body>
+    <h1>Hello Web App</h1>
+    <button id="timeButton" onclick="requestTime()">ขอเวลาจากเซิร์ฟเวอร์</button>
+    <div id="result"></div>
+
+    <script>
+      function requestTime() {
+        var button = document.getElementById('timeButton');
+        var result = document.getElementById('result');
+        button.disabled = true;
+        result.className = '';
+        result.textContent = 'กำลังขอเวลา...';
+
+        google.script.run
+          .withSuccessHandler(function (time) {
+            result.textContent = time;
+            button.disabled = false;
+          })
+          .withFailureHandler(function (error) {
+            result.className = 'error';
+            result.textContent = 'เกิดข้อผิดพลาด: ' + error.message;
+            button.disabled = false;
+          })
+          .getServerTime();
+      }
+    </script>
+  </body>
+</html>
