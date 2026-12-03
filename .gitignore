@@ -1,0 +1,17 @@
+# clasp login token
+.clasprc.json
+
+# Environment / secrets
+.env
+.env.*
+
+# Google OAuth client secrets and credentials
+client_secret*.json
+credentials*.json
+creds*.json
+*-credentials.json
+service-account*.json
+token*.json
+
+# Node
+node_modules/
