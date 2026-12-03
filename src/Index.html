@@ -1,43 +1,74 @@
 <!DOCTYPE html>
 <!--
-  Index.html — หน้าเว็บที่ผู้ใช้เห็น
+  Index.html — หน้าเว็บที่ผู้ใช้เห็น (โหมดมืด)
   มีหัวข้อ "Hello Web App" และปุ่ม "ขอเวลาจากเซิร์ฟเวอร์"
-  เมื่อกดปุ่ม หน้าเว็บจะเรียก getServerTime() ใน Code.js ผ่าน google.script.run
-  แล้วนำวันที่และเวลาที่ได้มาแสดงใต้ปุ่ม
+  เมื่อกดปุ่ม หน้าเว็บจะแสดงวงล้อหมุนระหว่างรอ แล้วเรียก getServerTime() ใน Code.js
+  ผ่าน google.script.run จากนั้นนำวันที่และเวลาที่ได้มาแสดงใต้ปุ่ม
 -->
 <html>
   <head>
     <base target="_top">
     <meta charset="utf-8">
+    <meta name="color-scheme" content="dark">
     <style>
-      body { font-family: sans-serif; max-width: 480px; margin: 40px auto; padding: 0 16px; text-align: center; }
-      button { font-size: 1rem; padding: 10px 20px; cursor: pointer; }
+      :root {
+        --bg: #121418;
+        --card: #1d2026;
+        --text: #e6e8eb;
+        --muted: #9aa0a8;
+        --accent: #4f8cff;
+        --accent-hover: #6a9dff;
+        --error: #ff6b6b;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+      body { font-family: sans-serif; display: flex; justify-content: center; padding: 40px 16px; }
+      .card { width: 100%; max-width: 480px; background: var(--card); border-radius: 12px; padding: 32px 24px; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,.4); }
+      h1 { margin: 0 0 24px; font-size: 1.8rem; }
+      button { font-size: 1rem; padding: 10px 20px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+      button:hover:not(:disabled) { background: var(--accent-hover); }
+      button:disabled { opacity: .6; cursor: wait; }
       #result { margin-top: 20px; font-size: 1.2rem; min-height: 1.5em; }
-      .error { color: #c00; }
+      #status { display: none; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; color: var(--muted); }
+      #status.show { display: flex; }
+      .spinner { width: 24px; height: 24px; border: 3px solid rgba(255,255,255,.15); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      .error { color: var(--error); }
     </style>
   </head>
   <body>
-    <h1>Hello Web App</h1>
-    <button id="timeButton" onclick="requestTime()">ขอเวลาจากเซิร์ฟเวอร์</button>
-    <div id="result"></div>
+    <div class="card">
+      <h1>Hello Web App</h1>
+      <button id="timeButton" onclick="requestTime()">ขอเวลาจากเซิร์ฟเวอร์</button>
+      <div id="status" role="status"><div class="spinner"></div><span>กำลังขอเวลา...</span></div>
+      <div id="result"></div>
+    </div>
 
     <script>
       function requestTime() {
         var button = document.getElementById('timeButton');
+        var status = document.getElementById('status');
         var result = document.getElementById('result');
+
+        function done() {
+          status.classList.remove('show');
+          button.disabled = false;
+        }
+
         button.disabled = true;
         result.className = '';
-        result.textContent = 'กำลังขอเวลา...';
+        result.textContent = '';
+        status.classList.add('show');
 
         google.script.run
           .withSuccessHandler(function (time) {
+            done();
             result.textContent = time;
-            button.disabled = false;
           })
           .withFailureHandler(function (error) {
+            done();
             result.className = 'error';
             result.textContent = 'เกิดข้อผิดพลาด: ' + error.message;
-            button.disabled = false;
           })
           .getServerTime();
       }
